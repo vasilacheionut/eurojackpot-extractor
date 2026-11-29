@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="dark" data-pinch-zoom="off">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Eurojackpot</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <a href="./" id="brand-reload-link" class="brand-link" title="Reîncarcă pagina">
+        Eurojackpot
+      </a>
+      <div class="top-actions">
+        <button id="install-btn" class="install-btn" type="button" hidden>Instalează</button>
+        <button id="zoom-btn" class="theme-btn" type="button" title="Activează sau dezactivează zoom-ul">
+          Zoom: OFF
+        </button>
+        <button id="theme-btn" class="theme-btn" type="button" title="Schimbă tema">
+          Temă: Întunecat
+        </button>
+      </div>
+    </header>
+
+    <div id="meta-info" class="meta-strip">
+      Se încarcă <span id="draws-word" class="draws-word online">extragerile</span>...
+    </div>
+
+    <main class="main-content">
+      <!-- TAB 1: EXTRAGERI -->
+      <section id="panel-draws" class="tab-panel active" role="tabpanel" aria-labelledby="tab-draws-btn">
+        <div class="compact-bar">
+          <button id="open-filters-btn" class="open-filters-btn" type="button">
+            <span>Filtre</span>
+            <span id="active-filters-badge" class="active-filters-badge">0</span>
+          </button>
+          <span id="active-filters-summary" class="active-filters-summary">
+            Toți anii · Fără filtre distanță
+          </span>
+          <button id="reset-filters-btn" class="reset-filters-btn" type="button">
+            Reset
+          </button>
+        </div>
+
+        <div id="stats-strip" class="stats-strip">
+          <div class="stats-line-top">
+            <span id="stats-summary">Extrageri: <strong>0</strong></span>
+            <span id="stats-parity" class="stats-parity-pills"></span>
+          </div>
+          <div id="stats-breakdown" class="stats-line-bottom"></div>
+        </div>
+
+        <div id="draws-list" class="draws-list"></div>
+      </section>
+
+      <!-- TAB 2: GENERATOR 5/50 + 2/12 -->
+      <section id="panel-generator" class="tab-panel" role="tabpanel" aria-labelledby="tab-generator-btn">
+        <div class="generator-body">
+          <div class="gen-section">
+            <div class="gen-label">Numere principale (5 din 50)</div>
+            <div id="main-numbers" class="balls-row"></div>
+            <div id="main-diffs" class="gen-diffs-row"></div>
+            <div id="main-edge-diffs" class="gen-edge-diffs-row"></div>
+          </div>
+
+          <div class="gen-section">
+            <div class="gen-label">Numere Euro (2 din 12)</div>
+            <div id="bonus-numbers" class="balls-row"></div>
+            <div id="bonus-diffs" class="gen-diffs-row"></div>
+          </div>
+
+          <div class="gen-actions">
+            <button id="generate-btn" class="btn-generate" type="button">
+              Generează variantă
+            </button>
+            <button id="copy-gen-btn" class="btn-copy-gen" type="button">
+              Copiază
+            </button>
+          </div>
+
+          <div class="history-box">
+            <div class="history-header">
+              <div class="history-title">Ultimele variante generate (max 10)</div>
+              <button id="clear-history-btn" class="clear-history-btn" type="button">
+                Șterge istoric
+              </button>
+            </div>
+            <ul id="history-list" class="history-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MATRICE 1-50, DISTANȚE CIFRE & PARITATE PP/PI/IP/II -->
+      <section id="panel-matrix" class="tab-panel" role="tabpanel" aria-labelledby="tab-matrix-btn">
+        <div class="matrix-body">
+          <div class="matrix-card">
+            <div class="matrix-card-title">
+              <span>Tabla 1–50 colorată după paritatea cifrelor</span>
+              <span class="matrix-card-sub">10 × 5</span>
+            </div>
+            <div id="board-1-50" class="board-1-50"></div>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-card-title">
+              <span>Legendă paritate cifre (PP / PI / IP / II)</span>
+              <span class="matrix-card-sub">Numere 1–50</span>
+            </div>
+            <div id="parity-legend" class="legend-grid"></div>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-card-title">
+              <span>Numere grupate după distanța dintre cifre</span>
+              <span class="matrix-card-sub">|c1 − c2|</span>
+            </div>
+            <div id="digit-diff-list" class="digit-diff-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DESPRE -->
+      <section id="panel-about" class="tab-panel" role="tabpanel" aria-labelledby="tab-about-btn">
+        <div class="about-body">
+          <div class="about-sample-wrap">
+            <div id="about-sample-card"></div>
+          </div>
+
+          <div class="about-card">
+            <div class="about-title">Explicații card, culori și distanțe</div>
+            <ol class="about-list">
+              <li>
+                <strong>Antetul cardului și tag-ul <code>Culori X/4</code>:</strong>
+                <ul>
+                  <li>Arată data extragerii, anul, câte categorii de paritate pe cifre apar în cele 5 numere principale (<code>X/4</code>) și pastilele cu frecvența fiecărei categorii (ex: <code>2PP</code>, <code>1PI</code>, <code>2II</code>).</li>
+                  <li>Sub antet apar două pastile rapide pentru cele 5 numere principale: par/impar (<code>P</code> / <code>I</code>) și jumătățile intervalului (<code>1–25</code> și <code>26–50</code>).</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Rândul 1 — Bilele extrase (5 principale + <code>+</code> + 2 Euro):</strong>
+                <ul>
+                  <li>Fiecare bilă este colorată după paritatea celor două cifre ale numărului (<code>P</code> = Par, <code>I</code> = Impar; pentru 1–9 se ia cifra zecilor ca <code>0</code>, care este pară):
+                    <ul>
+                      <li><code>PP</code> (bleumarin): ambele cifre pare (ex: <code>2</code>→<code>02</code>, <code>20</code>, <code>28</code>, <code>46</code>).</li>
+                      <li><code>PI</code> (verde): prima cifră pară, a doua impară (ex: <code>25</code>, <code>27</code>, <code>41</code>).</li>
+                      <li><code>IP</code> (violet): prima cifră impară, a doua pară (ex: <code>12</code>, <code>34</code>, <code>50</code>).</li>
+                      <li><code>II</code> (roșu): ambele cifre impare (ex: <code>11</code>, <code>37</code>, <code>19</code>).</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <strong>Rândul 2 — Distanța dintre cifrele fiecărui număr (<code>|c1 − c2|</code>):</strong>
+                <ul>
+                  <li>Bila mov afișată sub fiecare număr reprezintă diferența absolută dintre cele două cifre ale acelui număr (ex: pentru <code>27</code> → <code>|2 − 7| = 5</code>; pentru <code>50</code> → <code>|5 − 0| = 5</code>; pentru <code>2</code>→<code>02</code> → <code>|0 − 2| = 2</code>).</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Rândul 3 — Distanța dintre numerele alăturate (bile albastre / aurii):</strong>
+                <ul>
+                  <li>Afișată între două numere consecutive pe orizontală, ca diferență absolută dintre ele: <code>|n₂ − n₁|</code>, <code>|n₃ − n₂|</code>, <code>|n₄ − n₃|</code>, <code>|n₅ − n₄|</code> (și analog pentru cele 2 numere Euro).</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Rândul 4 — Tranziția între cifrele marginale (bile portocalii):</strong>
+                <ul>
+                  <li>Afișată între două numere principale vecine și reprezintă diferența absolută dintre <strong>ultima cifră</strong> a numărului din stânga și <strong>prima cifră</strong> a numărului din dreapta (ex: între <code>25</code> și <code>27</code> → ultima cifră a lui <code>25</code> este <code>5</code>, prima cifră a lui <code>27</code> este <code>2</code> → <code>|5 − 2| = 3</code>).</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: JSON -->
+      <section id="panel-json" class="tab-panel" role="tabpanel" aria-labelledby="tab-json-btn">
+        <div class="json-panel-body">
+          <textarea id="json-view" readonly spellcheck="false" placeholder="Se încarcă draws.json..."></textarea>
+          <div class="json-actions">
+            <button id="reload-btn" class="action-btn btn-primary" type="button">Reîncarcă JSON</button>
+            <button id="copy-btn" class="action-btn btn-secondary" type="button">Copiază JSON</button>
+            <button id="clear-storage-btn" class="action-btn btn-secondary" type="button">Șterge localStorage</button>
+          </div>
+          <div id="status-msg" class="status"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL FILTRE -->
+    <div id="filters-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="filters-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="filters-modal-title" class="modal-title">Filtre extrageri</h2>
+          <button id="close-filters-x" class="modal-close-btn" type="button" aria-label="Închide">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-field">
+            <label for="year-filter">An (2026–2012)</label>
+            <select id="year-filter" aria-label="Filtrează după an">
+              <option value="ALL">Toți anii (2026–2012)</option>
+            </select>
+          </div>
+
+          <div class="modal-section-label">Distanțe și tranziții</div>
+          <div class="modal-grid-2">
+            <div class="modal-field">
+              <label for="main-diff-filter">Distanță 4 bile (5 nr)</label>
+              <select id="main-diff-filter" aria-label="Filtrează după distanța dintre numerele principale">
+                <option value="ALL">Toate</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="digit-diff-filter">Distanță cifre |c1−c2|</label>
+              <select id="digit-diff-filter" aria-label="Filtrează după distanța dintre cifrele fiecărui număr">
+                <option value="ALL">Toate</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="euro-diff-filter">Distanță 2 stele Euro</label>
+              <select id="euro-diff-filter" aria-label="Filtrează după distanța dintre numerele Euro">
+                <option value="ALL">Toate</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="edge-diff-filter">Tranziție cifre marginale</label>
+              <select id="edge-diff-filter" aria-label="Filtrează după tranziția între ultima cifră și prima cifră">
+                <option value="ALL">Toate</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-section-label">Paritate pe cifre în cele 5 numere (Min / Max)</div>
+          <div class="modal-grid-4">
+            <div class="modal-field">
+              <label for="pp-min-filter">PP Min</label>
+              <select id="pp-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="pp-max-filter">PP Max</label>
+              <select id="pp-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="pi-min-filter">PI Min</label>
+              <select id="pi-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="pi-max-filter">PI Max</label>
+              <select id="pi-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+
+            <div class="modal-field">
+              <label for="ip-min-filter">IP Min</label>
+              <select id="ip-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="ip-max-filter">IP Max</label>
+              <select id="ip-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="ii-min-filter">II Min</label>
+              <select id="ii-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="ii-max-filter">II Max</label>
+              <select id="ii-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-section-label">Par / Impar și Jumătăți 1–25 / 26–50 (Min / Max)</div>
+          <div class="modal-grid-4">
+            <div class="modal-field">
+              <label for="even-min-filter">Pare Min</label>
+              <select id="even-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="even-max-filter">Pare Max</label>
+              <select id="even-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="odd-min-filter">Impare Min</label>
+              <select id="odd-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="odd-max-filter">Impare Max</label>
+              <select id="odd-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+
+            <div class="modal-field">
+              <label for="low-min-filter">1–25 Min</label>
+              <select id="low-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="low-max-filter">1–25 Max</label>
+              <select id="low-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="high-min-filter">26–50 Min</label>
+              <select id="high-min-filter">
+                <option value="ALL">Min</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="high-max-filter">26–50 Max</label>
+              <select id="high-max-filter">
+                <option value="ALL">Max</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-section-label">Culori (Min / Max)</div>
+          <div class="modal-grid-2">
+            <div class="modal-field">
+              <label for="colors-min-filter">Culori Min</label>
+              <select id="colors-min-filter">
+                <option value="ALL">Min</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div class="modal-field">
+              <label for="colors-max-filter">Culori Max</label>
+              <select id="colors-max-filter">
+                <option value="ALL">Max</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="modal-reset-btn" class="action-btn btn-secondary" type="button">Reset</button>
+          <button id="modal-done-btn" class="action-btn btn-primary" type="button">Aplică</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" role="tablist" aria-label="Navigare principală">
+      <button id="tab-draws-btn" class="nav-btn active" type="button" role="tab" aria-selected="true" aria-controls="panel-draws">
+        Extrageri
+      </button>
+      <button id="tab-generator-btn" class="nav-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-generator">
+        Generator
+      </button>
+      <button id="tab-matrix-btn" class="nav-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-matrix">
+        Matrice
+      </button>
+      <button id="tab-about-btn" class="nav-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-about">
+        Despre
+      </button>
+      <button id="tab-json-btn" class="nav-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-json">
+        JSON
+      </button>
+    </nav>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
