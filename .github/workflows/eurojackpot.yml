@@ -2,7 +2,8 @@ name: Eurojackpot Scraper (Python)
 
 on:
   schedule:
-    - cron: "0 6 * * 3,6"
+    - cron: "30 22 * * 2,5"
+    - cron: "30 5 * * 3,6"
   workflow_dispatch:
     inputs:
       years_range:
